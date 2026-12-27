@@ -76,19 +76,26 @@ async function check(type) {
       problems.splice(before);
       return colorsOf(browser, image);
     };
-    assert.ok(!(await colors()).has('253,224,71'));
+    /** Browsers paint a moment later, so this looks several times. */
+    const painted = async (name, yes, no = []) => {
+      let found;
+      for (let attempt = 0; attempt < 10; attempt++) {
+        found = await colors();
+        if (yes.every((color) => found.has(color)) && !no.some((color) => found.has(color))) return;
+        await page.waitForTimeout(100);
+      }
+      assert.fail(`${name}: ${[...found].slice(0, 12).join(' | ')}`);
+    };
+    const [yellow, orange, blue] = ['253,224,71', '249,115,22', '0,0,255'];
+    await painted('nothing', [], [yellow, orange]);
     await find('<p class="flat">word word</p>', 'word');
-    assert.ok((await colors()).has('253,224,71'), 'yellow');
+    await painted('yellow', [yellow], [orange]);
     await page.evaluate(() => window.last.next());
-    assert.ok((await colors()).has('249,115,22'), 'orange');
+    await painted('orange', [yellow, orange]);
     await page.evaluate(() => window.last.clear());
-    let left = await colors();
-    assert.ok(!left.has('253,224,71') && !left.has('249,115,22'), 'cleared');
-    await find('<p>word word</p>', 'word', { name: 'own' });
-    assert.ok((await colors()).size > 0);
-    await page.evaluate(() => document.querySelector('#main p').classList.add('flat'));
-    left = await colors();
-    assert.ok(left.has('0,0,255') && !left.has('253,224,71'), 'own color');
+    await painted('cleared', [], [yellow, orange]);
+    await find('<p class="flat">word word</p>', 'word', { name: 'own' });
+    await painted('own color', [blue], [yellow]);
 
     // Next and previous, with scrolling inside and outside.
     await find(
