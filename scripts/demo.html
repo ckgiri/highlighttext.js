@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>highlighttext.js demo</title>
+    <meta name="description" content="Highlights search words on a web page without changing its HTML. Try it." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8h14' stroke='%23facc15' stroke-width='9'/%3E%3Cpath d='M4 8h8' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#cbd5e1, #334155);
+        --soft: light-dark(#f1f5f9, #1e293b);
+        --main: light-dark(#0369a1, #7dd3fc);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 40px 16px 64px;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        background: light-dark(#fff, #0f172a);
+        color: light-dark(#0f172a, #e2e8f0);
+      }
+      h1 {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+      h2 {
+        margin: 40px 0 4px;
+        font-size: 20px;
+      }
+      p {
+        margin: 4px 0 12px;
+      }
+      a {
+        color: var(--main);
+      }
+      button {
+        min-height: 44px;
+        padding: 8px 14px;
+        font: inherit;
+        color: var(--main);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #f59e0b;
+        outline-offset: 2px;
+      }
+      input {
+        width: 100%;
+        height: 44px;
+        accent-color: #0284c7;
+      }
+      pre {
+        padding: 12px 14px;
+        background: var(--soft);
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+
+      #tools {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 12px 0;
+        background: light-dark(#fff, #0f172a);
+      }
+      #tools input[type='search'] {
+        flex: 1 1 200px;
+        width: auto;
+        padding: 8px 12px;
+        font: inherit;
+        color: inherit;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+      }
+      #status {
+        margin: 0;
+        min-width: 90px;
+      }
+      #box {
+        height: 130px;
+        padding: 4px 16px;
+        background: var(--soft);
+        border-radius: 8px;
+        overflow: auto;
+      }
+      [contenteditable] {
+        padding: 12px 16px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>highlighttext.js</h1>
+    <p>Highlights search words on a web page without changing its HTML.</p>
+    <pre><code>npm install highlighttext.js</code></pre>
+    <p>
+      <a href="https://github.com/ckgiri/highlighttext.js">Code and guide on GitHub</a>, or
+      <a href="https://www.npmjs.com/package/highlighttext.js">the package on npm</a>
+    </p>
+
+    <div id="tools">
+      <input id="search" type="search" value="cafe" aria-label="Search in the text" />
+      <button id="previous">Previous</button>
+      <button id="next">Next</button>
+      <p id="status" role="status"></p>
+      <label><input id="matchCase" type="checkbox" /> Match case</label>
+      <label><input id="matchAccents" type="checkbox" /> Match accents</label>
+      <label><input id="wholeWords" type="checkbox" /> Whole words</label>
+    </div>
+
+    <main id="text">
+      <h2>A short story of coffee</h2>
+      <p>
+        Coffee came from Ethiopia to Yemen, and from there to the whole world. The first <b>caf</b>és opened in the
+        cities of the Ottoman Empire. A <i>Café</i> was a place to talk, to play chess and to hear the news.
+      </p>
+      <p>
+        In London, a coffee house cost one penny to enter. People called them penny universities, because a cafeteria of
+        ideas came with the coffee.
+      </p>
+      <h2>A box with its own scroll bar</h2>
+      <div id="box">
+        <p>Vienna is famous for its cafés. Many of them still have newspapers on wooden holders.</p>
+        <p>In Italy, most people drink their coffee standing at the bar, in less than five minutes.</p>
+        <p>In Sweden, a break with coffee and cake has its own word: fika.</p>
+        <p>The last line of this box has a CAFÉ in it, too.</p>
+      </div>
+      <h2>Text you can edit</h2>
+      <p>Type here. New matches are highlighted while you write.</p>
+      <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text you can edit">
+        My favorite café is around the corner.
+      </div>
+    </main>
+
+    <h2>The code</h2>
+    <pre><code>import { highlightText } from 'highlighttext.js';
+
+const highlighter = highlightText('#text', {
+  onChange: ({ current, count }) =&gt; {
+    status.textContent = `${current + 1} of ${count}`;
+  },
+});
+
+search.oninput = () =&gt; highlighter.find(search.value);
+next.onclick = () =&gt; highlighter.next();</code></pre>
+
+    <script type="module">
+      import { highlightText } from './index.js';
+
+      const get = (id) => document.getElementById(id);
+      const switches = ['matchCase', 'matchAccents', 'wholeWords'];
+      let highlighter;
+
+      const show = ({ current, count }) => {
+        get('status').textContent = !count
+          ? 'No matches'
+          : current < 0
+            ? `${count} found`
+            : `${current + 1} of ${count}`;
+      };
+      const start = () => {
+        highlighter?.clear();
+        const options = Object.fromEntries(switches.map((id) => [id, get(id).checked]));
+        highlighter = highlightText('#text', { ...options, onChange: show });
+        highlighter.find(get('search').value);
+        show(highlighter);
+      };
+      for (const id of switches) get(id).onchange = start;
+      get('search').oninput = () => highlighter.find(get('search').value);
+      get('search').onkeydown = ({ key, shiftKey }) => {
+        if (key === 'Enter') highlighter[shiftKey ? 'previous' : 'next']();
+      };
+      get('next').onclick = () => highlighter.next();
+      get('previous').onclick = () => highlighter.previous();
+      start();
+    </script>
+  </body>
+</html>
