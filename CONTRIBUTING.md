@@ -25,6 +25,8 @@ npm test
 
 Node 22 or newer is recommended for development. `npm run demo` serves the demo page.
 
+The demo page is [docs/index.html](docs/index.html). GitHub Pages serves the `docs` folder. After changes in `src`, run `npm run build:site` and commit the copies in `docs`.
+
 ## Checks
 
 `npm run check` runs lint, formatting, types, tests with coverage, and package checks. Run `npm run format` to fix formatting.

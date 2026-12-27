@@ -58,7 +58,7 @@
     "test:coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include=\"dist/match.js\" --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=95",
     "check:package": "npm run build && publint --strict && attw --pack . --profile esm-only",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run check:package",
-    "demo": "npm run build && node scripts/demo.mjs",
+    "demo": "npm run build:site && node scripts/demo.mjs",
     "build:site": "npm run build && node scripts/site.mjs",
     "prepublishOnly": "npm run check",
     "test:browser": "npm run build && node scripts/browsers.mjs"
